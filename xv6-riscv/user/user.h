@@ -3,6 +3,9 @@
 
 struct stat;
 
+// SmartOS: process information structure declaration.
+struct procinfo;
+
 // system calls
 int fork(void);
 int exit(int) __attribute__((noreturn));
@@ -29,6 +32,9 @@ int sync(void);
 
 // SmartOS: return the number of allocated process entries.
 int getprocesscount(void);
+
+// SmartOS: return information about a process-table entry.
+int getprocinfo(int index, struct procinfo *info);
 
 // ulib.c
 int stat(const char *, struct stat *);

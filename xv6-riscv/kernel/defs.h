@@ -95,6 +95,7 @@ struct cpu*     mycpu(void);
 struct proc*    myproc(void);
 void            procinit(void);
 int             getprocesscount(void);
+int             getprocinfo(int index, uint64 addr);
 void            scheduler(void) __attribute__((noreturn));
 void            sched(void);
 void            sleep_prepare(void*);

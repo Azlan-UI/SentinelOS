@@ -119,3 +119,16 @@ sys_getprocesscount(void)
   return getprocesscount();
 }
 
+// SmartOS: return information about a process-table entry.
+uint64
+sys_getprocinfo(void)
+{
+  int index;
+  uint64 addr;
+
+  argint(0, &index);
+  argaddr(1, &addr);
+
+  return getprocinfo(index, addr);
+}
+

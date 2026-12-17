@@ -5,6 +5,7 @@
 #include "riscv.h"
 #include "spinlock.h"
 #include "proc.h"
+#include "procinfo.h"
 #include "defs.h"
 
 struct cpu cpus[NCPU];
@@ -703,5 +704,55 @@ getprocesscount(void)
   }
 
   return count;
+}
+
+// SmartOS: return information about a process-table entry.
+int
+getprocinfo(int index, uint64 addr)
+{
+  struct proc *p;
+  struct procinfo info;
+
+  // Check whether the requested process-table index is valid.
+  if (index < 0 || index >= NPROC) {
+    return -1;
+  }
+
+  p = &proc[index];
+
+  // wait_lock must be acquired before p->lock.
+  acquire(&wait_lock);
+  acquire(&p->lock);
+
+  // Check whether this process-table entry is unused.
+  if (p->state == UNUSED) {
+    release(&p->lock);
+    release(&wait_lock);
+    return 0;
+  }
+
+  // Copy process information.
+  info.pid = p->pid;
+
+  if (p->parent != 0) {
+    info.ppid = p->parent->pid;
+  } else {
+    info.ppid = 0;
+  }
+
+  info.state = p->state;
+
+  safestrcpy(info.name, p->name, sizeof(info.name));
+
+  // Release locks before copying to user memory.
+  release(&p->lock);
+  release(&wait_lock);
+
+  // Copy information to the user program.
+  if (either_copyout(1, addr, &info, sizeof(info)) < 0) {
+    return -1;
+  }
+
+  return 1;
 }
 
