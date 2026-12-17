@@ -1,3 +1,6 @@
+
+#include "procinfo.h"
+
 // Saved registers for kernel context switches.
 struct context {
   uint64 ra;
@@ -90,6 +93,10 @@ struct proc {
   int killed;           // If non-zero, have been killed.
   int xstate;           // Exit status to be returned to parent's wait.
   int pid;              // Process ID.
+
+  // SmartOS: process lifecycle history.
+  int event_count;                        // Number of recorded events.
+  enum procevent events[MAX_PROC_EVENTS]; // Recorded event history.
 
   // wait_lock must be held when using this:
   struct proc *parent;  // Parent process.

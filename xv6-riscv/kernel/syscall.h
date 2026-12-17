@@ -26,4 +26,5 @@
 // SmartOS system calls
 #define SYS_getprocesscount 23
 #define SYS_getprocinfo     24
+#define SYS_getprocevent    25
 

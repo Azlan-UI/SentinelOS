@@ -112,6 +112,7 @@ extern uint64 sys_sync(void);
 // SmartOS system call handlers.
 extern uint64 sys_getprocesscount(void);
 extern uint64 sys_getprocinfo(void);
+extern uint64 sys_getprocevent(void);
 
 // An array mapping syscall numbers from syscall.h
 // to the function that handles the system call.
@@ -143,6 +144,7 @@ static uint64 (*syscalls[])(void) = {
   // SmartOS system calls.
   [SYS_getprocesscount] = sys_getprocesscount,
   [SYS_getprocinfo]     = sys_getprocinfo,
+  [SYS_getprocevent]    = sys_getprocevent,
   // clang-format on
 };
 

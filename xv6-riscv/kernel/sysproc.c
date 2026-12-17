@@ -132,3 +132,18 @@ sys_getprocinfo(void)
   return getprocinfo(index, addr);
 }
 
+// SmartOS: retrieve one lifecycle event from a process.
+uint64
+sys_getprocevent(void)
+{
+  int index;
+  int event_index;
+  uint64 addr;
+
+  argint(0, &index);
+  argint(1, &event_index);
+  argaddr(2, &addr);
+
+  return getprocevent(index, event_index, addr);
+}
+

@@ -6,6 +6,9 @@ struct stat;
 // SmartOS: process information structure declaration.
 struct procinfo;
 
+// SmartOS: process lifecycle event information structure declaration.
+struct proceventinfo;
+
 // system calls
 int fork(void);
 int exit(int) __attribute__((noreturn));
@@ -35,6 +38,9 @@ int getprocesscount(void);
 
 // SmartOS: return information about a process-table entry.
 int getprocinfo(int index, struct procinfo *info);
+
+// SmartOS: retrieve one lifecycle event from a process.
+int getprocevent(int index, int event_index, struct proceventinfo *info);
 
 // ulib.c
 int stat(const char *, struct stat *);

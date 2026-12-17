@@ -48,4 +48,5 @@ entry("sync");
 # SmartOS system calls.
 entry("getprocesscount");
 entry("getprocinfo");
+entry("getprocevent");
 

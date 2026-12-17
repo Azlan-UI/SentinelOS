@@ -12,6 +12,29 @@ struct cpu cpus[NCPU];
 
 struct proc proc[NPROC];
 
+// SmartOS: record a process lifecycle event.
+// The caller must already hold the process lock.
+static void
+record_event(struct proc *p, enum procevent event)
+{
+  int i;
+
+  // Add events while there is still available space.
+  if (p->event_count < MAX_PROC_EVENTS) {
+    p->events[p->event_count] = event;
+    p->event_count++;
+  } else {
+    // Keep the first event (CREATED) permanently.
+    // Shift only the remaining events.
+    for (i = 2; i < MAX_PROC_EVENTS; i++) {
+      p->events[i - 1] = p->events[i];
+    }
+
+    // Store the latest event at the end.
+    p->events[MAX_PROC_EVENTS - 1] = event;
+  }
+}
+
 struct proc *initproc;
 
 int nextpid = 1;
@@ -120,6 +143,9 @@ found:
   p->pid = allocpid();
   p->state = USED;
 
+  // SmartOS: initialize process lifecycle history.
+  p->event_count = 0;
+
   // Allocate a trapframe page.
   if ((p->trapframe = (struct trapframe *)kalloc()) == 0) {
     freeproc(p);
@@ -214,7 +240,13 @@ userinit(void)
 
   p->cwd = namei("/");
 
+  // SmartOS: record process creation.
+  record_event(p, EVENT_CREATED);
+
   p->state = RUNNABLE;
+
+  // SmartOS: record that the process is ready.
+  record_event(p, EVENT_READY);
 
   release(&p->lock);
 }
@@ -291,7 +323,15 @@ kfork(void)
   release(&wait_lock);
 
   acquire(&np->lock);
+
+  // SmartOS: record child process creation.
+  record_event(np, EVENT_CREATED);
+
   np->state = RUNNABLE;
+
+  // SmartOS: record that the child is ready.
+  record_event(np, EVENT_READY);
+
   release(&np->lock);
 
   return pid;
@@ -345,6 +385,10 @@ kexit(int status)
   acquire(&p->lock);
 
   p->xstate = status;
+
+  // SmartOS: record process exit.
+  record_event(p, EVENT_EXITED);
+
   p->state = ZOMBIE;
 
   release(&wait_lock);
@@ -431,7 +475,10 @@ scheduler(void)
 
       if (p->state == RUNNABLE) {
 
+        // SmartOS: record when a process starts running.
         p->state = RUNNING;
+        record_event(p, EVENT_RUNNING);
+
         c->proc = p;
 
         swtch(&c->context, &p->context);
@@ -485,6 +532,9 @@ yield(void)
   acquire(&p->lock);
 
   p->state = RUNNABLE;
+
+  // SmartOS: record that the process is ready again.
+  record_event(p, EVENT_READY);
 
   sched();
 
@@ -547,6 +597,10 @@ sleep(void)
 
   if (p->chan != 0) {
     p->state = SLEEPING;
+
+    // SmartOS: record sleeping event.
+    record_event(p, EVENT_SLEEPING);
+
     sched();
   }
 
@@ -567,6 +621,9 @@ wakeup(void *chan)
 
       if (p->state == SLEEPING) {
         p->state = RUNNABLE;
+
+        // SmartOS: record that the process is ready again.
+        record_event(p, EVENT_READY);
       }
     }
 
@@ -591,6 +648,9 @@ kkill(int pid)
 
       if (p->state == SLEEPING) {
         p->state = RUNNABLE;
+
+        // SmartOS: record that the process is ready again.
+        record_event(p, EVENT_READY);
       }
 
       release(&p->lock);
@@ -749,6 +809,48 @@ getprocinfo(int index, uint64 addr)
   release(&wait_lock);
 
   // Copy information to the user program.
+  if (either_copyout(1, addr, &info, sizeof(info)) < 0) {
+    return -1;
+  }
+
+  return 1;
+}
+
+// SmartOS: retrieve one lifecycle event from a process.
+int
+getprocevent(int index, int event_index, uint64 addr)
+{
+  struct proc *p;
+  struct proceventinfo info;
+
+  // Validate process-table index.
+  if (index < 0 || index >= NPROC) {
+    return -1;
+  }
+
+  // Validate event index.
+  if (event_index < 0 || event_index >= MAX_PROC_EVENTS) {
+    return -1;
+  }
+
+  p = &proc[index];
+
+  // Protect the process event history.
+  acquire(&p->lock);
+
+  // Check whether the process exists and the event is available.
+  if (p->state == UNUSED || event_index >= p->event_count) {
+    release(&p->lock);
+    return 0;
+  }
+
+  // Copy event information.
+  info.pid = p->pid;
+  info.event = p->events[event_index];
+
+  release(&p->lock);
+
+  // Copy event information to user memory.
   if (either_copyout(1, addr, &info, sizeof(info)) < 0) {
     return -1;
   }
