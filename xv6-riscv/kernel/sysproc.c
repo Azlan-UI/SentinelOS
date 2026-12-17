@@ -111,3 +111,11 @@ sys_uptime(void)
   release(&tickslock);
   return xticks;
 }
+
+// SmartOS: return the number of allocated process entries.
+uint64
+sys_getprocesscount(void)
+{
+  return getprocesscount();
+}
+

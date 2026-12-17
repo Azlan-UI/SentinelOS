@@ -22,3 +22,7 @@
 #define SYS_mkdir  20
 #define SYS_close  21
 #define SYS_sync   22
+
+// SmartOS system calls
+#define SYS_getprocesscount 23
+

@@ -44,3 +44,7 @@ entry("sbrk");
 entry("pause");
 entry("uptime");
 entry("sync");
+
+# SmartOS system calls.
+entry("getprocesscount");
+

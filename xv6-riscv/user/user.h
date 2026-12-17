@@ -27,6 +27,9 @@ int pause(int);
 int uptime(void);
 int sync(void);
 
+// SmartOS: return the number of allocated process entries.
+int getprocesscount(void);
+
 // ulib.c
 int stat(const char *, struct stat *);
 char *strcpy(char *, const char *);
