@@ -51,3 +51,4 @@ entry("getprocesscount");
 entry("getprocinfo");
 entry("getprocevent");
 entry("setpriority");
+entry("setschedpolicy");

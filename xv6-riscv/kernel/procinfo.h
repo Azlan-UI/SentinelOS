@@ -12,7 +12,11 @@ enum procevent {
 
 #define MAX_PROC_EVENTS 16
 
-// SmartOS: information about a process.
+// SmartOS scheduler policies.
+#define SCHED_BASELINE 0
+#define SCHED_PRIORITY 1
+
+// Information about a process-table entry.
 struct procinfo {
   int pid;
   int ppid;

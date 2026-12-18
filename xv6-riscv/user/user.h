@@ -33,6 +33,7 @@ int getprocesscount(void);
 int getprocinfo(int index, struct procinfo *info);
 int getprocevent(int index, int event_index, struct proceventinfo *info);
 int setpriority(int pid, int priority);
+int setschedpolicy(int policy);
 
 // ulib.c
 int stat(const char *, struct stat *);

@@ -27,3 +27,4 @@
 #define SYS_getprocinfo     24
 #define SYS_getprocevent    25
 #define SYS_setpriority     26
+#define SYS_setschedpolicy  27

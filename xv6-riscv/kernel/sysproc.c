@@ -159,3 +159,13 @@ sys_setpriority(void)
   return setpriority(pid, priority);
 }
 
+// SmartOS: change the active scheduler policy.
+uint64
+sys_setschedpolicy(void)
+{
+  int policy;
+
+  argint(0, &policy);
+  return setschedpolicy(policy);
+}
+

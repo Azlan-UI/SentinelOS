@@ -12,6 +12,10 @@ struct cpu cpus[NCPU];
 
 struct proc proc[NPROC];
 
+// SmartOS: scheduler configuration.
+struct spinlock sched_lock;
+int sched_policy;
+
 // SmartOS: record a process lifecycle event.
 // The caller must already hold the process lock.
 static void
@@ -69,6 +73,10 @@ procinit(void)
 
   initlock(&pid_lock, "nextpid");
   initlock(&wait_lock, "wait_lock");
+
+  // SmartOS: initialize scheduler configuration.
+  initlock(&sched_lock, "sched_lock");
+  sched_policy = SCHED_PRIORITY;
 
   for (p = proc; p < &proc[NPROC]; p++) {
     initlock(&p->lock, "proc");
@@ -305,6 +313,23 @@ setpriority(int pid, int priority)
   return -1;
 }
 
+// SmartOS: change the active CPU scheduling policy.
+int
+setschedpolicy(int policy)
+{
+  // Accept only the supported scheduling policies.
+  if (policy != SCHED_BASELINE &&
+      policy != SCHED_PRIORITY)
+    return -1;
+
+  // Update the policy safely.
+  acquire(&sched_lock);
+  sched_policy = policy;
+  release(&sched_lock);
+
+  return 0;
+}
+
 // Create a new process, copying the parent.
 int
 kfork(void)
@@ -480,6 +505,10 @@ scheduler(void)
   struct proc *p;
   struct cpu *c = mycpu();
 
+  // Shared position for round-robin selection.
+  // Access is protected by sched_lock.
+  static int last_index = NPROC - 1;
+
   c->proc = 0;
 
   for (;;) {
@@ -487,26 +516,100 @@ scheduler(void)
     intr_off();
 
     int found = 0;
+    int policy;
 
-    for (p = proc; p < &proc[NPROC]; p++) {
-      acquire(&p->lock);
+    // Read the current scheduling policy safely.
+    acquire(&sched_lock);
+    policy = sched_policy;
 
-      if (p->state == RUNNABLE) {
+    // Original xv6 scheduler: baseline policy.
+    if (policy == SCHED_BASELINE) {
+      release(&sched_lock);
 
-        // SmartOS: record when a process starts running.
-        p->state = RUNNING;
-        record_event(p, EVENT_RUNNING);
+      for (p = proc; p < &proc[NPROC]; p++) {
+        acquire(&p->lock);
 
-        c->proc = p;
+        if (p->state == RUNNABLE) {
+          p->state = RUNNING;
 
-        swtch(&c->context, &p->context);
+          // SmartOS: record when a process starts running.
+          record_event(p, EVENT_RUNNING);
 
-        mycpu()->intena = 0;
-        c->proc = 0;
-        found = 1;
+          c->proc = p;
+
+          swtch(&c->context, &p->context);
+
+          mycpu()->intena = 0;
+          c->proc = 0;
+          found = 1;
+        }
+
+        release(&p->lock);
+      }
+    }
+
+    // SmartOS: priority-based round-robin scheduling.
+    else {
+      int best_index = -1;
+      int best_priority = -1;
+      int index;
+      int offset;
+
+      // Find the highest-priority runnable process.
+      // Start after the previously selected process.
+      for (offset = 1; offset <= NPROC; offset++) {
+        index = (last_index + offset) % NPROC;
+        p = &proc[index];
+
+        acquire(&p->lock);
+
+        if (p->state == RUNNABLE &&
+            p->priority > best_priority) {
+          best_priority = p->priority;
+          best_index = index;
+        }
+
+        release(&p->lock);
       }
 
-      release(&p->lock);
+      // Run the selected process.
+      if (best_index >= 0) {
+        p = &proc[best_index];
+
+        acquire(&p->lock);
+
+        // Check that the process is still runnable.
+        if (p->state == RUNNABLE) {
+          p->state = RUNNING;
+
+          // SmartOS: record when a process starts running.
+          record_event(p, EVENT_RUNNING);
+
+          c->proc = p;
+
+          // Update the round-robin position.
+          last_index = best_index;
+
+          // Release scheduler lock while the process runs.
+          release(&sched_lock);
+
+          swtch(&c->context, &p->context);
+
+          mycpu()->intena = 0;
+          c->proc = 0;
+          found = 1;
+
+          // SmartOS: release process lock after returning
+          // from the process context to the scheduler.
+          release(&p->lock);
+
+        } else {
+          release(&p->lock);
+          release(&sched_lock);
+        }
+      } else {
+        release(&sched_lock);
+      }
     }
 
     if (found == 0) {

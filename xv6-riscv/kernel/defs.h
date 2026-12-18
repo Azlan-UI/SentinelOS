@@ -86,6 +86,7 @@ int             kfork(void);
 int             growproc(int);
 
 int             setpriority(int pid, int priority);
+int             setschedpolicy(int policy);
 
 void            proc_mapstacks(pagetable_t);
 pagetable_t     proc_pagetable(struct proc *);
