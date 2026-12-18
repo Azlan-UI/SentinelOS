@@ -158,6 +158,7 @@ UPROGS=\
 	$U/_events\
 	$U/_prioritytest\
 	$U/_priorityhold\
+	$U/_sched\
 
 fs.img: mkfs/mkfs README $(UPROGS)
 	mkfs/mkfs fs.img README $(UPROGS)

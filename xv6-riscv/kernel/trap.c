@@ -67,9 +67,11 @@ usertrap(void)
   if (killed(p))
     kexit(-1);
 
-  // give up the CPU if this is a timer interrupt.
-  if (which_dev == 2)
+  // SmartOS: account for the timer tick before yielding.
+  if (which_dev == 2) {
+    account_sched_tick();
     yield();
+  }
 
   prepare_return();
 
@@ -121,9 +123,13 @@ kerneltrap()
     panic("kerneltrap");
   }
 
-  // give up the CPU if this is a timer interrupt.
-  if (which_dev == 2 && myproc() != 0)
-    yield();
+  // SmartOS: account for timer ticks while in the kernel too.
+  if (which_dev == 2) {
+    account_sched_tick();
+
+    if (myproc() != 0)
+      yield();
+  }
 
   w_sepc(sepc);
   w_sstatus(sstatus);

@@ -87,6 +87,8 @@ int             growproc(int);
 
 int             setpriority(int pid, int priority);
 int             setschedpolicy(int policy);
+int             getschedstats(uint64 addr);
+void            account_sched_tick(void);
 
 void            proc_mapstacks(pagetable_t);
 pagetable_t     proc_pagetable(struct proc *);

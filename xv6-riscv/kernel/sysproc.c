@@ -169,3 +169,12 @@ sys_setschedpolicy(void)
   return setschedpolicy(policy);
 }
 
+// SmartOS: retrieve system-wide scheduler statistics.
+uint64
+sys_getschedstats(void)
+{
+  uint64 addr;
+
+  argaddr(0, &addr);
+  return getschedstats(addr);
+}

@@ -3,6 +3,7 @@
 struct stat;
 struct procinfo;
 struct proceventinfo;
+struct schedstats;
 
 // system calls
 int fork(void);
@@ -34,6 +35,7 @@ int getprocinfo(int index, struct procinfo *info);
 int getprocevent(int index, int event_index, struct proceventinfo *info);
 int setpriority(int pid, int priority);
 int setschedpolicy(int policy);
+int getschedstats(struct schedstats *stats);
 
 // ulib.c
 int stat(const char *, struct stat *);

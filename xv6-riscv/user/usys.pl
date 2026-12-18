@@ -52,3 +52,4 @@ entry("getprocinfo");
 entry("getprocevent");
 entry("setpriority");
 entry("setschedpolicy");
+entry("getschedstats");

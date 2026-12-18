@@ -99,6 +99,14 @@ struct proc {
   int event_count;
   enum procevent events[MAX_PROC_EVENTS];
 
+  // SmartOS: scheduling measurements in logical timer ticks.
+  uint64 created_tick;
+  uint64 ready_tick;
+  uint64 first_run_tick;
+  uint64 waiting_ticks;
+  uint64 running_ticks;
+  uint64 finish_tick;
+
   // wait_lock must be held when using this:
   struct proc *parent;
 

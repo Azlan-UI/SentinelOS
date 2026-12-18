@@ -16,6 +16,16 @@ struct proc proc[NPROC];
 struct spinlock sched_lock;
 int sched_policy;
 
+// SmartOS: scheduler statistics and logical timer clock.
+static struct spinlock schedstats_lock;
+static uint64 sched_clock;
+static uint64 sched_dispatches;
+static uint64 sched_context_switches;
+static uint64 sched_timer_ticks;
+static uint64 sched_completed_processes;
+static uint64 sched_total_wait_ticks;
+static uint64 sched_total_turnaround_ticks;
+
 // SmartOS: record a process lifecycle event.
 // The caller must already hold the process lock.
 static void
@@ -34,6 +44,101 @@ record_event(struct proc *p, enum procevent event)
 
     p->events[MAX_PROC_EVENTS - 1] = event;
   }
+}
+
+// Return the current SmartOS logical scheduling clock.
+static uint64
+sched_clock_now(void)
+{
+  uint64 now;
+
+  acquire(&schedstats_lock);
+  now = sched_clock;
+  release(&schedstats_lock);
+
+  return now;
+}
+
+// Mark a process runnable and record when it became ready.
+// The caller must hold p->lock.
+static void
+mark_ready(struct proc *p)
+{
+  p->state = RUNNABLE;
+  p->ready_tick = sched_clock_now();
+}
+
+// Record one scheduler dispatch. The caller must hold p->lock.
+static void
+record_dispatch(struct proc *p)
+{
+  uint64 now = sched_clock_now();
+
+  if (now >= p->ready_tick)
+    p->waiting_ticks += now - p->ready_tick;
+
+  p->ready_tick = now;
+
+  if (p->first_run_tick == 0)
+    p->first_run_tick = now;
+
+  acquire(&schedstats_lock);
+  sched_dispatches++;
+  release(&schedstats_lock);
+}
+
+// Count one kernel context-switch transition.
+static void
+record_context_switch(void)
+{
+  acquire(&schedstats_lock);
+  sched_context_switches++;
+  release(&schedstats_lock);
+}
+
+// Called once for each timer interrupt handled by a CPU.
+void
+account_sched_tick(void)
+{
+  struct proc *p;
+
+  acquire(&schedstats_lock);
+  sched_clock++;
+  sched_timer_ticks++;
+  release(&schedstats_lock);
+
+  p = myproc();
+  if (p != 0) {
+    acquire(&p->lock);
+    if (p->state == RUNNING)
+      p->running_ticks++;
+    release(&p->lock);
+  }
+}
+
+// Copy a consistent snapshot of system-wide scheduling statistics.
+int
+getschedstats(uint64 addr)
+{
+  struct schedstats stats;
+
+  acquire(&sched_lock);
+  stats.policy = sched_policy;
+  release(&sched_lock);
+
+  acquire(&schedstats_lock);
+  stats.dispatches = sched_dispatches;
+  stats.context_switches = sched_context_switches;
+  stats.timer_ticks = sched_timer_ticks;
+  stats.completed_processes = sched_completed_processes;
+  stats.total_wait_ticks = sched_total_wait_ticks;
+  stats.total_turnaround_ticks = sched_total_turnaround_ticks;
+  release(&schedstats_lock);
+
+  if (either_copyout(1, addr, &stats, sizeof(stats)) < 0)
+    return -1;
+
+  return 0;
 }
 
 struct proc *initproc;
@@ -57,6 +162,7 @@ proc_mapstacks(pagetable_t kpgtbl)
 
   for (p = proc; p < &proc[NPROC]; p++) {
     char *pa = kalloc();
+
     if (pa == 0)
       panic("kalloc");
 
@@ -76,6 +182,7 @@ procinit(void)
 
   // SmartOS: initialize scheduler configuration.
   initlock(&sched_lock, "sched_lock");
+  initlock(&schedstats_lock, "schedstats_lock");
   sched_policy = SCHED_PRIORITY;
 
   for (p = proc; p < &proc[NPROC]; p++) {
@@ -154,6 +261,14 @@ found:
   // SmartOS: initialize process lifecycle history.
   p->event_count = 0;
 
+  // SmartOS: initialize scheduling measurements.
+  p->created_tick = sched_clock_now();
+  p->ready_tick = p->created_tick;
+  p->first_run_tick = 0;
+  p->waiting_ticks = 0;
+  p->running_ticks = 0;
+  p->finish_tick = 0;
+
   // Allocate a trapframe page.
   if ((p->trapframe = (struct trapframe *)kalloc()) == 0) {
     freeproc(p);
@@ -196,6 +311,12 @@ freeproc(struct proc *p)
   p->pid = 0;
   p->priority = 0;
   p->event_count = 0;
+  p->created_tick = 0;
+  p->ready_tick = 0;
+  p->first_run_tick = 0;
+  p->waiting_ticks = 0;
+  p->running_ticks = 0;
+  p->finish_tick = 0;
   p->name[0] = 0;
   p->chan = 0;
   p->killed = 0;
@@ -253,7 +374,7 @@ userinit(void)
   // SmartOS: record process creation.
   record_event(p, EVENT_CREATED);
 
-  p->state = RUNNABLE;
+  mark_ready(p);
 
   // SmartOS: record that the process is ready.
   record_event(p, EVENT_READY);
@@ -375,7 +496,7 @@ kfork(void)
   // SmartOS: record child process creation.
   record_event(np, EVENT_CREATED);
 
-  np->state = RUNNABLE;
+  mark_ready(np);
 
   // SmartOS: record that the child is ready.
   record_event(np, EVENT_READY);
@@ -429,6 +550,16 @@ kexit(int status)
   acquire(&p->lock);
 
   p->xstate = status;
+
+  // SmartOS: finalize this process's scheduling measurements.
+  p->finish_tick = sched_clock_now();
+
+  acquire(&schedstats_lock);
+  sched_completed_processes++;
+  sched_total_wait_ticks += p->waiting_ticks;
+  if (p->finish_tick >= p->created_tick)
+    sched_total_turnaround_ticks += p->finish_tick - p->created_tick;
+  release(&schedstats_lock);
 
   // SmartOS: record process exit.
   record_event(p, EVENT_EXITED);
@@ -531,13 +662,16 @@ scheduler(void)
 
         if (p->state == RUNNABLE) {
           p->state = RUNNING;
+          record_dispatch(p);
 
           // SmartOS: record when a process starts running.
           record_event(p, EVENT_RUNNING);
 
           c->proc = p;
 
+          record_context_switch();
           swtch(&c->context, &p->context);
+          record_context_switch();
 
           mycpu()->intena = 0;
           c->proc = 0;
@@ -581,6 +715,7 @@ scheduler(void)
         // Check that the process is still runnable.
         if (p->state == RUNNABLE) {
           p->state = RUNNING;
+          record_dispatch(p);
 
           // SmartOS: record when a process starts running.
           record_event(p, EVENT_RUNNING);
@@ -593,7 +728,9 @@ scheduler(void)
           // Release scheduler lock while the process runs.
           release(&sched_lock);
 
+          record_context_switch();
           swtch(&c->context, &p->context);
+          record_context_switch();
 
           mycpu()->intena = 0;
           c->proc = 0;
@@ -652,7 +789,7 @@ yield(void)
 
   acquire(&p->lock);
 
-  p->state = RUNNABLE;
+  mark_ready(p);
 
   // SmartOS: record that the process is ready again.
   record_event(p, EVENT_READY);
@@ -741,7 +878,7 @@ wakeup(void *chan)
       p->chan = 0;
 
       if (p->state == SLEEPING) {
-        p->state = RUNNABLE;
+        mark_ready(p);
 
         // SmartOS: record that the process is ready again.
         record_event(p, EVENT_READY);
@@ -768,7 +905,7 @@ kkill(int pid)
       p->killed = 1;
 
       if (p->state == SLEEPING) {
-        p->state = RUNNABLE;
+        mark_ready(p);
 
         // SmartOS: record that the process is ready again.
         record_event(p, EVENT_READY);
@@ -923,7 +1060,23 @@ getprocinfo(int index, uint64 addr)
 
   safestrcpy(info.name, p->name, sizeof(info.name));
 
-  // Release locks before copying to user memory.
+  {
+    uint64 now = sched_clock_now();
+
+    info.waiting_ticks = p->waiting_ticks;
+    if (p->state == RUNNABLE && now >= p->ready_tick)
+      info.waiting_ticks += now - p->ready_tick;
+
+    info.running_ticks = p->running_ticks;
+
+    if (p->state == ZOMBIE) {
+      info.turnaround_ticks = p->finish_tick - p->created_tick;
+    } else {
+      info.turnaround_ticks = now >= p->created_tick
+                                ? now - p->created_tick : 0;
+    }
+  }
+
   release(&p->lock);
   release(&wait_lock);
 
