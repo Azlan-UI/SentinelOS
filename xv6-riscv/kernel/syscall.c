@@ -1,4 +1,3 @@
-
 #include "types.h"
 #include "param.h"
 #include "memlayout.h"
@@ -33,21 +32,18 @@ argraw(int n)
   return -1;
 }
 
-// Fetch the nth word-sized system call argument.
 void
 argint(int n, int *ip)
 {
   *ip = argraw(n);
 }
 
-// Retrieve an argument as a pointer.
 void
 argaddr(int n, uint64 *ip)
 {
   *ip = argraw(n);
 }
 
-// Fetch a 64-bit value from user memory.
 int
 fetchaddr(uint64 addr, uint64 *ip)
 {
@@ -62,7 +58,6 @@ fetchaddr(uint64 addr, uint64 *ip)
   return 0;
 }
 
-// Fetch a null-terminated string from user memory.
 int
 fetchstr(uint64 addr, char *buf, int max)
 {
@@ -74,7 +69,6 @@ fetchstr(uint64 addr, char *buf, int max)
   return strlen(buf);
 }
 
-// Fetch the nth word-sized system call argument as a null-terminated string.
 int
 argstr(int n, char *buf, int max)
 {
@@ -157,11 +151,9 @@ syscall(void)
   num = p->trapframe->a7;
 
   if (num > 0 && num < NELEM(syscalls) && syscalls[num]) {
-    // Execute the requested system call.
     p->trapframe->a0 = syscalls[num]();
   } else {
     printk("%d %s: unknown sys call %d\n", p->pid, p->name, num);
     p->trapframe->a0 = -1;
   }
 }
-

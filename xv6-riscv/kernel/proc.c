@@ -19,18 +19,15 @@ record_event(struct proc *p, enum procevent event)
 {
   int i;
 
-  // Add events while there is still available space.
   if (p->event_count < MAX_PROC_EVENTS) {
     p->events[p->event_count] = event;
     p->event_count++;
   } else {
     // Keep the first event (CREATED) permanently.
-    // Shift only the remaining events.
     for (i = 2; i < MAX_PROC_EVENTS; i++) {
       p->events[i - 1] = p->events[i];
     }
 
-    // Store the latest event at the end.
     p->events[MAX_PROC_EVENTS - 1] = event;
   }
 }
@@ -284,12 +281,10 @@ kfork(void)
   struct proc *np;
   struct proc *p = myproc();
 
-  // Allocate process.
   if ((np = allocproc()) == 0) {
     return -1;
   }
 
-  // Copy user memory from parent to child.
   if (uvmcopy(p->pagetable, np->pagetable, p->sz) < 0) {
     freeproc(np);
     release(&np->lock);
@@ -298,13 +293,9 @@ kfork(void)
 
   np->sz = p->sz;
 
-  // Copy saved user registers.
   *(np->trapframe) = *(p->trapframe);
-
-  // Cause fork to return 0 in the child.
   np->trapframe->a0 = 0;
 
-  // Increment reference counts on open file descriptors.
   for (i = 0; i < NOFILE; i++) {
     if (p->ofile[i])
       np->ofile[i] = filedup(p->ofile[i]);
@@ -360,7 +351,6 @@ kexit(int status)
   if (p == initproc)
     panic("init exiting");
 
-  // Close all open files.
   for (int fd = 0; fd < NOFILE; fd++) {
     if (p->ofile[fd]) {
       struct file *f = p->ofile[fd];
@@ -376,10 +366,7 @@ kexit(int status)
 
   acquire(&wait_lock);
 
-  // Give any children to init.
   reparent(p);
-
-  // Parent might be sleeping in wait().
   wakeup(p->parent);
 
   acquire(&p->lock);
@@ -393,7 +380,6 @@ kexit(int status)
 
   release(&wait_lock);
 
-  // Jump into the scheduler, never to return.
   sched();
 
   panic("zombie exit");
@@ -704,7 +690,6 @@ either_copyin(void *dst, int user_src, uint64 src, uint64 len)
   struct proc *p = myproc();
 
   if (user_src) {
-    // Correct argument order: destination buffer before source address.
     return copyin(p->pagetable, p->sz, (char *)dst, src, len);
   } else {
     memmove(dst, (char *)src, len);
@@ -773,25 +758,21 @@ getprocinfo(int index, uint64 addr)
   struct proc *p;
   struct procinfo info;
 
-  // Check whether the requested process-table index is valid.
   if (index < 0 || index >= NPROC) {
     return -1;
   }
 
   p = &proc[index];
 
-  // wait_lock must be acquired before p->lock.
   acquire(&wait_lock);
   acquire(&p->lock);
 
-  // Check whether this process-table entry is unused.
   if (p->state == UNUSED) {
     release(&p->lock);
     release(&wait_lock);
     return 0;
   }
 
-  // Copy process information.
   info.pid = p->pid;
 
   if (p->parent != 0) {
@@ -808,7 +789,6 @@ getprocinfo(int index, uint64 addr)
   release(&p->lock);
   release(&wait_lock);
 
-  // Copy information to the user program.
   if (either_copyout(1, addr, &info, sizeof(info)) < 0) {
     return -1;
   }
@@ -823,34 +803,28 @@ getprocevent(int index, int event_index, uint64 addr)
   struct proc *p;
   struct proceventinfo info;
 
-  // Validate process-table index.
   if (index < 0 || index >= NPROC) {
     return -1;
   }
 
-  // Validate event index.
   if (event_index < 0 || event_index >= MAX_PROC_EVENTS) {
     return -1;
   }
 
   p = &proc[index];
 
-  // Protect the process event history.
   acquire(&p->lock);
 
-  // Check whether the process exists and the event is available.
   if (p->state == UNUSED || event_index >= p->event_count) {
     release(&p->lock);
     return 0;
   }
 
-  // Copy event information.
   info.pid = p->pid;
   info.event = p->events[event_index];
 
   release(&p->lock);
 
-  // Copy event information to user memory.
   if (either_copyout(1, addr, &info, sizeof(info)) < 0) {
     return -1;
   }

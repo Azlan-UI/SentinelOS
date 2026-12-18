@@ -1,4 +1,3 @@
-
 #ifndef PROCINFO_H
 #define PROCINFO_H
 
@@ -11,7 +10,6 @@ enum procevent {
   EVENT_EXITED
 };
 
-// Maximum number of lifecycle events stored per process.
 #define MAX_PROC_EVENTS 16
 
 // SmartOS: information about a process.
@@ -22,11 +20,10 @@ struct procinfo {
   char name[16];
 };
 
-// SmartOS: information about a process lifecycle event.
+// Information about one process lifecycle event.
 struct proceventinfo {
   int pid;
   int event;
 };
 
 #endif
-
