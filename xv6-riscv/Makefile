@@ -155,7 +155,9 @@ UPROGS=\
 	$U/_proccount\
 	$U/_ps\
 	$U/_exitest\
-	$U/_events
+	$U/_events\
+	$U/_prioritytest\
+	$U/_priorityhold\
 
 fs.img: mkfs/mkfs README $(UPROGS)
 	mkfs/mkfs fs.img README $(UPROGS)

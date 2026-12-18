@@ -91,6 +91,10 @@ struct proc {
   int xstate;
   int pid;
 
+  // SmartOS: CPU scheduling priority (0-10).
+  // Higher number means higher priority. Default is 5.
+  int priority;
+
   // SmartOS: process lifecycle history.
   int event_count;
   enum procevent events[MAX_PROC_EVENTS];

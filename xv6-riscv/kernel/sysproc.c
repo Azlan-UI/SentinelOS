@@ -146,3 +146,16 @@ sys_getprocevent(void)
   return getprocevent(index, event_index, addr);
 }
 
+// SmartOS: change a process priority.
+uint64
+sys_setpriority(void)
+{
+  int pid;
+  int priority;
+
+  argint(0, &pid);
+  argint(1, &priority);
+
+  return setpriority(pid, priority);
+}
+

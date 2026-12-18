@@ -17,6 +17,7 @@ struct procinfo {
   int pid;
   int ppid;
   int state;
+  int priority;
   char name[16];
 };
 

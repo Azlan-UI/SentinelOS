@@ -140,6 +140,9 @@ found:
   p->pid = allocpid();
   p->state = USED;
 
+  // SmartOS: initialize CPU scheduling priority.
+  p->priority = 5;
+
   // SmartOS: initialize process lifecycle history.
   p->event_count = 0;
 
@@ -183,6 +186,8 @@ freeproc(struct proc *p)
   p->pagetable = 0;
   p->sz = 0;
   p->pid = 0;
+  p->priority = 0;
+  p->event_count = 0;
   p->name[0] = 0;
   p->chan = 0;
   p->killed = 0;
@@ -271,6 +276,33 @@ growproc(int n)
 
   p->sz = sz;
   return 0;
+}
+
+// SmartOS: change the scheduling priority of a process.
+int
+setpriority(int pid, int priority)
+{
+  struct proc *p;
+
+  // Validate the priority range.
+  if (priority < 0 || priority > 10)
+    return -1;
+
+  // Find the process using its PID.
+  for (p = proc; p < &proc[NPROC]; p++) {
+    acquire(&p->lock);
+
+    if (p->state != UNUSED && p->pid == pid) {
+      p->priority = priority;
+      release(&p->lock);
+      return 0;
+    }
+
+    release(&p->lock);
+  }
+
+  // Process with the given PID was not found.
+  return -1;
 }
 
 // Create a new process, copying the parent.
@@ -782,6 +814,9 @@ getprocinfo(int index, uint64 addr)
   }
 
   info.state = p->state;
+
+  // SmartOS: include process scheduling priority.
+  info.priority = p->priority;
 
   safestrcpy(info.name, p->name, sizeof(info.name));
 

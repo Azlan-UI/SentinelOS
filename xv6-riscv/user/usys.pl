@@ -50,4 +50,4 @@ entry("sync");
 entry("getprocesscount");
 entry("getprocinfo");
 entry("getprocevent");
-
+entry("setpriority");
