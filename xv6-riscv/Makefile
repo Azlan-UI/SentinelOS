@@ -159,6 +159,7 @@ UPROGS=\
 	$U/_prioritytest\
 	$U/_priorityhold\
 	$U/_sched\
+	$U/_schedbench
 
 fs.img: mkfs/mkfs README $(UPROGS)
 	mkfs/mkfs fs.img README $(UPROGS)
