@@ -62,3 +62,8 @@ entry("mutex_unlock");
 entry("mutex_destroy");
 
 
+# SmartOS semaphore system calls.
+entry("sem_create");
+entry("sem_wait");
+entry("sem_post");
+entry("sem_destroy");

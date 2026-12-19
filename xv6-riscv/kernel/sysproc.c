@@ -214,3 +214,48 @@ sys_mutex_destroy(void)
   return mutex_destroy(id);
 }
 
+// SmartOS: create a semaphore.
+uint64
+sys_sem_create(void)
+{
+  int initial;
+  int maximum;
+
+  argint(0, &initial);
+  argint(1, &maximum);
+
+  return sem_create(initial, maximum);
+}
+
+// SmartOS: wait on a semaphore.
+uint64
+sys_sem_wait(void)
+{
+  int id;
+
+  argint(0, &id);
+
+  return sem_wait(id);
+}
+
+// SmartOS: post to a semaphore.
+uint64
+sys_sem_post(void)
+{
+  int id;
+
+  argint(0, &id);
+
+  return sem_post(id);
+}
+
+// SmartOS: destroy a semaphore.
+uint64
+sys_sem_destroy(void)
+{
+  int id;
+
+  argint(0, &id);
+
+  return sem_destroy(id);
+}

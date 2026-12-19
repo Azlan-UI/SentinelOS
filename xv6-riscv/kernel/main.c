@@ -21,6 +21,7 @@ main()
     kvminithart();      // turn on paging
     procinit();         // process table
     mutexinit();       // SmartOS: initialize kernel mutexes
+    seminit();         // SEMPHORE
     trapinit();         // trap vectors
     trapinithart();     // install kernel trap vector
     plicinit();         // set up interrupt controller

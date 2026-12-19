@@ -11,6 +11,7 @@ OBJS = \
   $K/kalloc.o \
   $K/spinlock.o \
   $K/mutex.o \
+  $K/semaphore.o \
   $K/string.o \
   $K/main.o \
   $K/vm.o \
@@ -162,6 +163,7 @@ UPROGS=\
 	$U/_sched\
 	$U/_schedbench\
         $U/_mutextest\
+	$U/_semtest\
 
 fs.img: mkfs/mkfs README $(UPROGS)
 	mkfs/mkfs fs.img README $(UPROGS)

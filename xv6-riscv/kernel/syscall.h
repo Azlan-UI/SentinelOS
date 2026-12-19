@@ -37,3 +37,8 @@
 #define SYS_mutex_unlock  31
 #define SYS_mutex_destroy 32
 
+// SEMPHORE
+#define SYS_sem_create 33
+#define SYS_sem_wait   34
+#define SYS_sem_post   35
+#define SYS_sem_destroy 36

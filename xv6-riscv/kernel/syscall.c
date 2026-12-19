@@ -119,6 +119,12 @@ extern uint64 sys_mutex_unlock(void);
 extern uint64 sys_mutex_destroy(void);
 
 
+// SmartOS semaphore system call handlers.
+extern uint64 sys_sem_create(void);
+extern uint64 sys_sem_wait(void);
+extern uint64 sys_sem_post(void);
+extern uint64 sys_sem_destroy(void);
+
 // An array mapping syscall numbers from syscall.h
 // to the function that handles the system call.
 static uint64 (*syscalls[])(void) = {
@@ -160,6 +166,12 @@ static uint64 (*syscalls[])(void) = {
   [SYS_mutex_unlock]  = sys_mutex_unlock,
   [SYS_mutex_destroy] = sys_mutex_destroy,
   // clang-format on
+
+  // SmartOS semaphore system calls.
+  [SYS_sem_create]  = sys_sem_create,
+  [SYS_sem_wait]    = sys_sem_wait,
+  [SYS_sem_post]    = sys_sem_post,
+  [SYS_sem_destroy] = sys_sem_destroy,
 };
 
 void

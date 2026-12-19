@@ -44,6 +44,12 @@ int mutex_lock(int id);
 int mutex_unlock(int id);
 int mutex_destroy(int id);
 
+// SmartOS semaphore system calls.
+int sem_create(int initial, int maximum);
+int sem_wait(int id);
+int sem_post(int id);
+int sem_destroy(int id);
+
 // ulib.c
 int stat(const char *, struct stat *);
 char *strcpy(char *, const char *);

@@ -87,6 +87,14 @@ int             mutex_destroy(int);
 void            mutexinit(void);
 void            mutex_release_process(struct proc*);
 
+// Semaphore functions
+void seminit(void);
+int sem_create(int initial, int maximum);
+int sem_wait(int id);
+int sem_post(int id);
+int sem_destroy(int id);
+
+
 int             cpuid(void);
 void            kexit(int);
 int             kfork(void);
