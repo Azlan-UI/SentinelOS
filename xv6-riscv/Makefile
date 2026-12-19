@@ -170,7 +170,8 @@ UPROGS=\
 	$U/_dining\
 	$U/_spooler\
 	$U/_banktest\
-	$U/_racetest
+	$U/_racetest\
+	$U/_bankerunsafe\
 
 fs.img: mkfs/mkfs README $(UPROGS)
 	mkfs/mkfs fs.img README $(UPROGS)

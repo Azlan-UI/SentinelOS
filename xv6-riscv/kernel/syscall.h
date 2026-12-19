@@ -47,3 +47,6 @@
 #define SYS_resource_create 37
 #define SYS_resource_request 38
 #define SYS_resource_release 39
+#define SYS_resource_setmax 40
+#define SYS_resource_setmode 41
+#define SYS_resource_safety 44

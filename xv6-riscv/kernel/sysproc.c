@@ -287,3 +287,28 @@ sys_resource_release(void)
   return resource_release(id, units);
 }
 
+uint64
+sys_resource_setmax(void)
+{
+  int id, maximum;
+  argint(0, &id);
+  argint(1, &maximum);
+  return resource_setmax(id, maximum);
+}
+
+uint64
+sys_resource_setmode(void)
+{
+  int mode;
+  argint(0, &mode);
+  return resource_setmode(mode);
+}
+
+uint64
+sys_resource_safety(void)
+{
+  uint64 addr;
+  argaddr(0, &addr);
+  return resource_safety(addr);
+}
+

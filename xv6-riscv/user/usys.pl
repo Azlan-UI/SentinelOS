@@ -72,3 +72,6 @@ entry("sem_destroy");
 entry("resource_create");
 entry("resource_request");
 entry("resource_release");
+entry("resource_setmax");
+entry("resource_setmode");
+entry("resource_safety");

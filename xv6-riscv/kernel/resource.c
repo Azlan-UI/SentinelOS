@@ -1,3 +1,5 @@
+// SmartOS: resource allocation, deadlock detection,
+// resource ordering prevention, and Banker's algorithm.
 
 #include "types.h"
 #include "param.h"
@@ -18,12 +20,14 @@ struct resource_process {
   int used;
   int pid;
   int allocation[NRESOURCE];
+  int maximum[NRESOURCE];
   int request[NRESOURCE];
 };
 
 static struct resource_type resources[NRESOURCE];
 static struct resource_process processes[NPROC];
 static struct spinlock resource_lock;
+static int resource_mode;
 static int resource_changed;
 
 // Caller must hold resource_lock.
@@ -50,6 +54,73 @@ find_process(int pid, int create)
   return p;
 }
 
+// Check whether the current allocation state is safe.
+// If sequence is not null, save the PIDs in a safe completion order.
+// Caller must hold resource_lock.
+static int
+is_safe(int *sequence, int *sequence_count)
+{
+  int work[NRESOURCE];
+  int finish[NPROC];
+  int count = 0;
+
+  for (int r = 0; r < NRESOURCE; r++)
+    work[r] = resources[r].available;
+
+  for (int p = 0; p < NPROC; p++)
+    finish[p] = !processes[p].used;
+
+  for (int pass = 0; pass < NPROC; pass++) {
+    int progress = 0;
+
+    for (int p = 0; p < NPROC; p++) {
+      if (finish[p])
+        continue;
+
+      int possible = 1;
+
+      for (int r = 0; r < NRESOURCE; r++) {
+        int need = processes[p].maximum[r] -
+                   processes[p].allocation[r];
+
+        if (need < 0 || need > work[r]) {
+          possible = 0;
+          break;
+        }
+      }
+
+      if (possible) {
+        for (int r = 0; r < NRESOURCE; r++)
+          work[r] += processes[p].allocation[r];
+
+        finish[p] = 1;
+
+        if (sequence)
+          sequence[count] = processes[p].pid;
+
+        count++;
+        progress = 1;
+      }
+    }
+
+    if (!progress)
+      break;
+  }
+
+  for (int p = 0; p < NPROC; p++) {
+    if (!finish[p]) {
+      if (sequence_count)
+        *sequence_count = 0;
+      return 0;
+    }
+  }
+
+  if (sequence_count)
+    *sequence_count = count;
+
+  return 1;
+}
+
 void
 resourceinit(void)
 {
@@ -58,6 +129,7 @@ resourceinit(void)
   memset(resources, 0, sizeof(resources));
   memset(processes, 0, sizeof(processes));
 
+  resource_mode = RESOURCE_NORMAL;
   resource_changed = 0;
 }
 
@@ -85,7 +157,53 @@ resource_create(int total)
   return -1;
 }
 
+// Set this process's maximum claim for a resource.
+int
+resource_setmax(int id, int maximum)
+{
+  struct resource_process *p;
+
+  if (id < 0 || id >= NRESOURCE || maximum < 0)
+    return -1;
+
+  acquire(&resource_lock);
+
+  if (!resources[id].used || maximum > resources[id].total) {
+    release(&resource_lock);
+    return -1;
+  }
+
+  p = find_process(myproc()->pid, 1);
+
+  if (p == 0 || maximum < p->allocation[id]) {
+    release(&resource_lock);
+    return -1;
+  }
+
+  p->maximum[id] = maximum;
+
+  release(&resource_lock);
+  return 0;
+}
+
+// Change resource-management mode.
+int
+resource_setmode(int mode)
+{
+  if (mode < RESOURCE_NORMAL || mode > RESOURCE_AVOIDANCE)
+    return -1;
+
+  acquire(&resource_lock);
+  resource_mode = mode;
+  wakeup(&resource_changed);
+  release(&resource_lock);
+
+  return 0;
+}
+
 // Request resource instances. Normal mode can block.
+// Prevention mode enforces increasing resource-ID order.
+// Avoidance mode uses Banker's safety check and rejects unsafe requests.
 int
 resource_request(int id, int units)
 {
@@ -109,6 +227,37 @@ resource_request(int id, int units)
     return -1;
   }
 
+  if (resource_mode == RESOURCE_PREVENTION) {
+    for (int r = id + 1; r < NRESOURCE; r++) {
+      if (p->allocation[r] > 0) {
+        release(&resource_lock);
+        return -1;
+      }
+    }
+  }
+
+  if (resource_mode == RESOURCE_AVOIDANCE) {
+    if (p->maximum[id] == 0 ||
+        units > p->maximum[id] - p->allocation[id] ||
+        units > resources[id].available) {
+      release(&resource_lock);
+      return -1;
+    }
+
+    resources[id].available -= units;
+    p->allocation[id] += units;
+
+    if (!is_safe(0, 0)) {
+      resources[id].available += units;
+      p->allocation[id] -= units;
+      release(&resource_lock);
+      return -1;
+    }
+
+    release(&resource_lock);
+    return 0;
+  }
+
   if (units > resources[id].total ||
       units > resources[id].total - p->allocation[id]) {
     release(&resource_lock);
@@ -126,6 +275,21 @@ resource_request(int id, int units)
 
     sleep(&resource_changed, &resource_lock);
 
+    if (resource_mode == RESOURCE_PREVENTION) {
+      for (int r = id + 1; r < NRESOURCE; r++) {
+        if (p->allocation[r] > 0) {
+          p->request[id] = 0;
+          release(&resource_lock);
+          return -1;
+        }
+      }
+    }
+
+    if (resource_mode == RESOURCE_AVOIDANCE) {
+      p->request[id] = 0;
+      release(&resource_lock);
+      return -1;
+    }
   }
 
   if (killed(current)) {
@@ -167,6 +331,24 @@ resource_release(int id, int units)
   wakeup(&resource_changed);
 
   release(&resource_lock);
+  return 0;
+}
+
+// Return the Banker's safety result and safe sequence.
+int
+resource_safety(uint64 addr)
+{
+  struct banker_safety_info info;
+
+  memset(&info, 0, sizeof(info));
+
+  acquire(&resource_lock);
+  info.safe = is_safe(info.sequence, &info.count);
+  release(&resource_lock);
+
+  if (either_copyout(1, addr, &info, sizeof(info)) < 0)
+    return -1;
+
   return 0;
 }
 
