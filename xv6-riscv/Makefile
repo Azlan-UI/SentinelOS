@@ -171,6 +171,7 @@ UPROGS=\
 	$U/_spooler\
 	$U/_banktest\
 	$U/_racetest\
+	$U/_deadlocktest\
 	$U/_bankerunsafe\
 
 fs.img: mkfs/mkfs README $(UPROGS)

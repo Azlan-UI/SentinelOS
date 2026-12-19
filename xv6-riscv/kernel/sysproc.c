@@ -305,6 +305,14 @@ sys_resource_setmode(void)
 }
 
 uint64
+sys_resource_detect(void)
+{
+  uint64 addr;
+  argaddr(0, &addr);
+  return resource_detect(addr);
+}
+
+uint64
 sys_resource_safety(void)
 {
   uint64 addr;

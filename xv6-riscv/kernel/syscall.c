@@ -131,6 +131,7 @@ extern uint64 sys_resource_request(void);
 extern uint64 sys_resource_release(void);
 extern uint64 sys_resource_setmax(void);
 extern uint64 sys_resource_setmode(void);
+extern uint64 sys_resource_detect(void);
 extern uint64 sys_resource_safety(void);
 
 // An array mapping syscall numbers from syscall.h
@@ -187,6 +188,7 @@ static uint64 (*syscalls[])(void) = {
   [SYS_resource_release] = sys_resource_release,
   [SYS_resource_setmax] = sys_resource_setmax,
   [SYS_resource_setmode] = sys_resource_setmode,
+  [SYS_resource_detect] = sys_resource_detect,
   [SYS_resource_safety] = sys_resource_safety,
 };
 

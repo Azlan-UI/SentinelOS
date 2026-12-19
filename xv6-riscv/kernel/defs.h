@@ -101,6 +101,7 @@ int resource_request(int id, int units);
 int resource_release(int id, int units);
 int resource_setmax(int id, int maximum);
 int resource_setmode(int mode);
+int resource_detect(uint64 addr);
 int resource_safety(uint64 addr);
 void resource_release_process(struct proc *p);
 

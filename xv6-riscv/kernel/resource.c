@@ -334,6 +334,83 @@ resource_release(int id, int units)
   return 0;
 }
 
+// Detect deadlocked processes using Available, Allocation, and Request.
+int
+resource_detect(uint64 addr)
+{
+  struct deadlock_info info;
+  int work[NRESOURCE];
+  int finish[NPROC];
+
+  memset(&info, 0, sizeof(info));
+
+  acquire(&resource_lock);
+
+  for (int r = 0; r < NRESOURCE; r++) {
+    work[r] = resources[r].available;
+    info.available[r] = resources[r].available;
+    info.total[r] = resources[r].total;
+  }
+
+  for (int p = 0; p < NPROC; p++) {
+    int has_allocation = 0;
+
+    finish[p] = !processes[p].used;
+
+    if (!processes[p].used)
+      continue;
+
+    for (int r = 0; r < NRESOURCE; r++) {
+      if (processes[p].allocation[r] > 0)
+        has_allocation = 1;
+    }
+
+    if (!has_allocation)
+      finish[p] = 1;
+  }
+
+  for (int pass = 0; pass < NPROC; pass++) {
+    int progress = 0;
+
+    for (int p = 0; p < NPROC; p++) {
+      if (finish[p])
+        continue;
+
+      int possible = 1;
+
+      for (int r = 0; r < NRESOURCE; r++) {
+        if (processes[p].request[r] > work[r]) {
+          possible = 0;
+          break;
+        }
+      }
+
+      if (possible) {
+        for (int r = 0; r < NRESOURCE; r++)
+          work[r] += processes[p].allocation[r];
+
+        finish[p] = 1;
+        progress = 1;
+      }
+    }
+
+    if (!progress)
+      break;
+  }
+
+  for (int p = 0; p < NPROC; p++) {
+    if (processes[p].used && !finish[p])
+      info.pids[info.count++] = processes[p].pid;
+  }
+
+  release(&resource_lock);
+
+  if (either_copyout(1, addr, &info, sizeof(info)) < 0)
+    return -1;
+
+  return info.count;
+}
+
 // Return the Banker's safety result and safe sequence.
 int
 resource_safety(uint64 addr)
