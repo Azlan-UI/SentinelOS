@@ -75,4 +75,6 @@ entry("resource_release");
 entry("resource_setmax");
 entry("resource_setmode");
 entry("resource_detect");
+entry("resource_getstate");
 entry("resource_safety");
+entry("resource_getprocess");

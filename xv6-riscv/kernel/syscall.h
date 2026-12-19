@@ -50,4 +50,6 @@
 #define SYS_resource_setmax 40
 #define SYS_resource_setmode 41
 #define SYS_resource_detect 42
+#define SYS_resource_getstate 43
 #define SYS_resource_safety 44
+#define SYS_resource_getprocess 45

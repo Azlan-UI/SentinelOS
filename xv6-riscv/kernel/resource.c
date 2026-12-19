@@ -411,6 +411,46 @@ resource_detect(uint64 addr)
   return info.count;
 }
 
+// Return resource information for the calling process.
+int
+resource_getstate(uint64 addr)
+{
+  struct resource_state info;
+  struct resource_process *p;
+
+  memset(&info, 0, sizeof(info));
+
+  acquire(&resource_lock);
+
+  info.pid = myproc()->pid;
+  info.mode = resource_mode;
+
+  p = find_process(info.pid, 0);
+
+  for (int r = 0; r < NRESOURCE; r++) {
+    if (!resources[r].used)
+      continue;
+
+    info.resource_count++;
+    info.total[r] = resources[r].total;
+    info.available[r] = resources[r].available;
+
+    if (p != 0) {
+      info.allocation[r] = p->allocation[r];
+      info.maximum[r] = p->maximum[r];
+      info.request[r] = p->request[r];
+      info.need[r] = p->maximum[r] - p->allocation[r];
+    }
+  }
+
+  release(&resource_lock);
+
+  if (either_copyout(1, addr, &info, sizeof(info)) < 0)
+    return -1;
+
+  return 0;
+}
+
 // Return the Banker's safety result and safe sequence.
 int
 resource_safety(uint64 addr)
@@ -421,6 +461,40 @@ resource_safety(uint64 addr)
 
   acquire(&resource_lock);
   info.safe = is_safe(info.sequence, &info.count);
+  release(&resource_lock);
+
+  if (either_copyout(1, addr, &info, sizeof(info)) < 0)
+    return -1;
+
+  return 0;
+}
+
+// Return the resource information for one process-table slot.
+// An unused slot is returned with pid == 0.
+int
+resource_getprocess(int slot, uint64 addr)
+{
+  struct resource_process_state info;
+
+  if (slot < 0 || slot >= NPROC)
+    return -1;
+
+  memset(&info, 0, sizeof(info));
+
+  acquire(&resource_lock);
+
+  if (processes[slot].used) {
+    info.pid = processes[slot].pid;
+
+    for (int r = 0; r < NRESOURCE; r++) {
+      info.allocation[r] = processes[slot].allocation[r];
+      info.maximum[r] = processes[slot].maximum[r];
+      info.need[r] = processes[slot].maximum[r] -
+                     processes[slot].allocation[r];
+      info.request[r] = processes[slot].request[r];
+    }
+  }
+
   release(&resource_lock);
 
   if (either_copyout(1, addr, &info, sizeof(info)) < 0)

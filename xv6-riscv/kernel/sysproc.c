@@ -313,6 +313,14 @@ sys_resource_detect(void)
 }
 
 uint64
+sys_resource_getstate(void)
+{
+  uint64 addr;
+  argaddr(0, &addr);
+  return resource_getstate(addr);
+}
+
+uint64
 sys_resource_safety(void)
 {
   uint64 addr;
@@ -320,3 +328,12 @@ sys_resource_safety(void)
   return resource_safety(addr);
 }
 
+uint64
+sys_resource_getprocess(void)
+{
+  int slot;
+  uint64 addr;
+  argint(0, &slot);
+  argaddr(1, &addr);
+  return resource_getprocess(slot, addr);
+}

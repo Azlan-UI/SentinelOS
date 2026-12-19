@@ -173,6 +173,7 @@ UPROGS=\
 	$U/_racetest\
 	$U/_deadlocktest\
 	$U/_bankerunsafe\
+	$U/_resourcetest
 
 fs.img: mkfs/mkfs README $(UPROGS)
 	mkfs/mkfs fs.img README $(UPROGS)
