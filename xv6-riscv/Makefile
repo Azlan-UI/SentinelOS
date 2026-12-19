@@ -165,6 +165,8 @@ UPROGS=\
         $U/_mutextest\
 	$U/_semtest\
 	$U/_prodcon\
+	$U/_readwrite\
+	$U/_dining\
 	$U/_spooler\
 
 fs.img: mkfs/mkfs README $(UPROGS)
