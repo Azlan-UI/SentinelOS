@@ -80,10 +80,7 @@ sys_pause(void)
       return -1;
     }
 
-    sleep_prepare(&ticks);
-    release(&tickslock);
-    sleep();
-    acquire(&tickslock);
+    sleep(&ticks, &tickslock);
   }
 
   release(&tickslock);
