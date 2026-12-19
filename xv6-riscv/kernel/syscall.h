@@ -42,3 +42,8 @@
 #define SYS_sem_wait   34
 #define SYS_sem_post   35
 #define SYS_sem_destroy 36
+
+// SmartOS resource manager system calls.
+#define SYS_resource_create 37
+#define SYS_resource_request 38
+#define SYS_resource_release 39

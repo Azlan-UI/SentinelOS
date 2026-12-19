@@ -12,6 +12,7 @@ OBJS = \
   $K/spinlock.o \
   $K/mutex.o \
   $K/semaphore.o \
+  $K/resource.o \
   $K/string.o \
   $K/main.o \
   $K/vm.o \

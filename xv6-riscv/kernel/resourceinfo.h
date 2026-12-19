@@ -1,0 +1,7 @@
+#ifndef RESOURCEINFO_H
+#define RESOURCEINFO_H
+
+#define NRESOURCE 8
+#define NRESOURCEPROC 64
+
+#endif

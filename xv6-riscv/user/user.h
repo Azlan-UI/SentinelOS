@@ -50,6 +50,11 @@ int sem_wait(int id);
 int sem_post(int id);
 int sem_destroy(int id);
 
+// SmartOS resource manager.
+int resource_create(int total);
+int resource_request(int id, int units);
+int resource_release(int id, int units);
+
 // ulib.c
 int stat(const char *, struct stat *);
 char *strcpy(char *, const char *);

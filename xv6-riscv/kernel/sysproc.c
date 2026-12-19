@@ -259,3 +259,31 @@ sys_sem_destroy(void)
 
   return sem_destroy(id);
 }
+
+// SmartOS resource manager system calls.
+uint64
+sys_resource_create(void)
+{
+  int total;
+  argint(0, &total);
+  return resource_create(total);
+}
+
+uint64
+sys_resource_request(void)
+{
+  int id, units;
+  argint(0, &id);
+  argint(1, &units);
+  return resource_request(id, units);
+}
+
+uint64
+sys_resource_release(void)
+{
+  int id, units;
+  argint(0, &id);
+  argint(1, &units);
+  return resource_release(id, units);
+}
+
