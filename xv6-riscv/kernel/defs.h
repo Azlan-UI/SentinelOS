@@ -80,6 +80,13 @@ int             piperead(struct pipe*, uint64, int);
 int             pipewrite(struct pipe*, uint64, int);
 
 // proc.c
+int             mutex_create(void);
+int             mutex_lock(int);
+int             mutex_unlock(int);
+int             mutex_destroy(int);
+void            mutexinit(void);
+void            mutex_release_process(struct proc*);
+
 int             cpuid(void);
 void            kexit(int);
 int             kfork(void);

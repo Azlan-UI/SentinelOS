@@ -1,3 +1,4 @@
+
 #include "types.h"
 #include "riscv.h"
 #include "defs.h"
@@ -175,3 +176,41 @@ sys_getschedstats(void)
   argaddr(0, &addr);
   return getschedstats(addr);
 }
+
+// SmartOS: create a mutex.
+uint64
+sys_mutex_create(void)
+{
+  return mutex_create();
+}
+
+// SmartOS: acquire a mutex.
+uint64
+sys_mutex_lock(void)
+{
+  int id;
+
+  argint(0, &id);
+  return mutex_lock(id);
+}
+
+// SmartOS: release a mutex.
+uint64
+sys_mutex_unlock(void)
+{
+  int id;
+
+  argint(0, &id);
+  return mutex_unlock(id);
+}
+
+// SmartOS: destroy a mutex.
+uint64
+sys_mutex_destroy(void)
+{
+  int id;
+
+  argint(0, &id);
+  return mutex_destroy(id);
+}
+

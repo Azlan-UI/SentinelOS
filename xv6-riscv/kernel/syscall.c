@@ -1,3 +1,4 @@
+
 #include "types.h"
 #include "param.h"
 #include "memlayout.h"
@@ -111,6 +112,13 @@ extern uint64 sys_setpriority(void);
 extern uint64 sys_setschedpolicy(void);
 extern uint64 sys_getschedstats(void);
 
+// SmartOS mutex system call handlers.
+extern uint64 sys_mutex_create(void);
+extern uint64 sys_mutex_lock(void);
+extern uint64 sys_mutex_unlock(void);
+extern uint64 sys_mutex_destroy(void);
+
+
 // An array mapping syscall numbers from syscall.h
 // to the function that handles the system call.
 static uint64 (*syscalls[])(void) = {
@@ -145,6 +153,12 @@ static uint64 (*syscalls[])(void) = {
   [SYS_setpriority]     = sys_setpriority,
   [SYS_setschedpolicy]  = sys_setschedpolicy,
   [SYS_getschedstats]   = sys_getschedstats,
+
+  // SmartOS mutex system calls.
+  [SYS_mutex_create]  = sys_mutex_create,
+  [SYS_mutex_lock]    = sys_mutex_lock,
+  [SYS_mutex_unlock]  = sys_mutex_unlock,
+  [SYS_mutex_destroy] = sys_mutex_destroy,
   // clang-format on
 };
 
@@ -163,3 +177,4 @@ syscall(void)
     p->trapframe->a0 = -1;
   }
 }
+
