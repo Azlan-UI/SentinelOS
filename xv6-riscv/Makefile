@@ -164,6 +164,8 @@ UPROGS=\
 	$U/_schedbench\
         $U/_mutextest\
 	$U/_semtest\
+	$U/_prodcon\
+	$U/_spooler\
 
 fs.img: mkfs/mkfs README $(UPROGS)
 	mkfs/mkfs fs.img README $(UPROGS)
