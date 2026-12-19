@@ -168,6 +168,8 @@ UPROGS=\
 	$U/_readwrite\
 	$U/_dining\
 	$U/_spooler\
+	$U/_banktest\
+	$U/_racetest
 
 fs.img: mkfs/mkfs README $(UPROGS)
 	mkfs/mkfs fs.img README $(UPROGS)
