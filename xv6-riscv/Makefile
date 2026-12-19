@@ -172,6 +172,7 @@ UPROGS=\
 	$U/_banktest\
 	$U/_racetest\
 	$U/_deadlocktest\
+	$U/_recoverytest\
 	$U/_eventtest\
 	$U/_bankerunsafe\
 	$U/_resourcetest
