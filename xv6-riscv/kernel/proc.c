@@ -630,6 +630,32 @@ kwait(uint64 addr)
   }
 }
 
+// SmartOS: aging, to prevent starvation in the priority scheduler.
+// A RUNNABLE process gains +1 effective priority for every
+// AGING_INTERVAL ticks it has waited, up to AGING_MAX_BOOST.
+// With a boost of 10, even a priority-0 process eventually ties
+// with a priority-10 process and gets its round-robin turn.
+// The stored p->priority is never changed; the boost resets when
+// the process is dispatched (record_dispatch updates ready_tick).
+#define AGING_INTERVAL  10
+#define AGING_MAX_BOOST 10
+
+// Return a process's effective priority including its aging boost.
+// The caller must hold p->lock.
+static int
+aged_priority(struct proc *p, uint64 now)
+{
+  uint64 boost = 0;
+
+  if (now > p->ready_tick)
+    boost = (now - p->ready_tick) / AGING_INTERVAL;
+
+  if (boost > AGING_MAX_BOOST)
+    boost = AGING_MAX_BOOST;
+
+  return p->priority + (int)boost;
+}
+
 // Per-CPU process scheduler.
 void
 scheduler(void)
@@ -689,19 +715,26 @@ scheduler(void)
       int best_priority = -1;
       int index;
       int offset;
+      int effective;
 
-      // Find the highest-priority runnable process.
-      // Start after the previously selected process.
+      // SmartOS: read the clock once for this selection round.
+      uint64 now = sched_clock_now();
+
+      // Find the runnable process with the highest effective
+      // (aged) priority. Start after the previously selected process.
       for (offset = 1; offset <= NPROC; offset++) {
         index = (last_index + offset) % NPROC;
         p = &proc[index];
 
         acquire(&p->lock);
 
-        if (p->state == RUNNABLE &&
-            p->priority > best_priority) {
-          best_priority = p->priority;
-          best_index = index;
+        if (p->state == RUNNABLE) {
+          effective = aged_priority(p, now);
+
+          if (effective > best_priority) {
+            best_priority = effective;
+            best_index = index;
+          }
         }
 
         release(&p->lock);
