@@ -67,7 +67,7 @@ usertrap(void)
   if (killed(p))
     kexit(-1);
 
-  // SmartOS: account for the timer tick before yielding.
+  // SentinelOS: account for the timer tick before yielding.
   if (which_dev == 2) {
     account_sched_tick();
     yield();
@@ -123,7 +123,7 @@ kerneltrap()
     panic("kerneltrap");
   }
 
-  // SmartOS: account for timer ticks while in the kernel too.
+  // SentinelOS: account for timer ticks while in the kernel too.
   if (which_dev == 2) {
     account_sched_tick();
 

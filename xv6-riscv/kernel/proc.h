@@ -70,7 +70,7 @@ struct trapframe {
   /* 280 */ uint64 t6;
 };
 
-// SmartOS process states.
+// SentinelOS process states.
 enum procstate {
   UNUSED,
   USED,
@@ -91,15 +91,15 @@ struct proc {
   int xstate;
   int pid;
 
-  // SmartOS: CPU scheduling priority (0-10).
+  // SentinelOS: CPU scheduling priority (0-10).
   // Higher number means higher priority. Default is 5.
   int priority;
 
-  // SmartOS: process lifecycle history.
+  // SentinelOS: process lifecycle history.
   int event_count;
   enum procevent events[MAX_PROC_EVENTS];
 
-  // SmartOS: scheduling measurements in logical timer ticks.
+  // SentinelOS: scheduling measurements in logical timer ticks.
   uint64 created_tick;
   uint64 ready_tick;
   uint64 first_run_tick;

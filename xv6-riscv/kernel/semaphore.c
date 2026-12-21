@@ -1,5 +1,5 @@
 
-// SmartOS kernel semaphore implementation.
+// SentinelOS kernel semaphore implementation.
 
 #include "types.h"
 #include "param.h"

@@ -49,7 +49,7 @@ main(int argc, char *argv[])
     exit(1);
   }
 
-  printf("\nSMARTOS SCHEDULER MONITOR\n");
+  printf("\nSENTINELOS SCHEDULER MONITOR\n");
   printf("------------------------\n");
   printf("Active policy:       %s (%d)\n",
          policyname(stats.policy), stats.policy);

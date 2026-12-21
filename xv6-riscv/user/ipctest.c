@@ -12,7 +12,7 @@ main(void)
   char signal;
   char reply[16];
 
-  printf("\nSMARTOS PHASE 6: IPC TEST\n");
+  printf("\nSENTINELOS PHASE 6: IPC TEST\n");
   printf("-------------------------\n");
 
   // One-way communication and EOF.

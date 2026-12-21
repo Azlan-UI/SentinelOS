@@ -109,14 +109,14 @@ sys_uptime(void)
   return xticks;
 }
 
-// SmartOS: return the number of allocated process entries.
+// SentinelOS: return the number of allocated process entries.
 uint64
 sys_getprocesscount(void)
 {
   return getprocesscount();
 }
 
-// SmartOS: return information about a process-table entry.
+// SentinelOS: return information about a process-table entry.
 uint64
 sys_getprocinfo(void)
 {
@@ -129,7 +129,7 @@ sys_getprocinfo(void)
   return getprocinfo(index, addr);
 }
 
-// SmartOS: retrieve one lifecycle event from a process.
+// SentinelOS: retrieve one lifecycle event from a process.
 uint64
 sys_getprocevent(void)
 {
@@ -144,7 +144,7 @@ sys_getprocevent(void)
   return getprocevent(index, event_index, addr);
 }
 
-// SmartOS: change a process priority.
+// SentinelOS: change a process priority.
 uint64
 sys_setpriority(void)
 {
@@ -157,7 +157,7 @@ sys_setpriority(void)
   return setpriority(pid, priority);
 }
 
-// SmartOS: change the active scheduler policy.
+// SentinelOS: change the active scheduler policy.
 uint64
 sys_setschedpolicy(void)
 {
@@ -167,7 +167,7 @@ sys_setschedpolicy(void)
   return setschedpolicy(policy);
 }
 
-// SmartOS: retrieve system-wide scheduler statistics.
+// SentinelOS: retrieve system-wide scheduler statistics.
 uint64
 sys_getschedstats(void)
 {
@@ -177,14 +177,14 @@ sys_getschedstats(void)
   return getschedstats(addr);
 }
 
-// SmartOS: create a mutex.
+// SentinelOS: create a mutex.
 uint64
 sys_mutex_create(void)
 {
   return mutex_create();
 }
 
-// SmartOS: acquire a mutex.
+// SentinelOS: acquire a mutex.
 uint64
 sys_mutex_lock(void)
 {
@@ -194,7 +194,7 @@ sys_mutex_lock(void)
   return mutex_lock(id);
 }
 
-// SmartOS: release a mutex.
+// SentinelOS: release a mutex.
 uint64
 sys_mutex_unlock(void)
 {
@@ -204,7 +204,7 @@ sys_mutex_unlock(void)
   return mutex_unlock(id);
 }
 
-// SmartOS: destroy a mutex.
+// SentinelOS: destroy a mutex.
 uint64
 sys_mutex_destroy(void)
 {
@@ -214,7 +214,7 @@ sys_mutex_destroy(void)
   return mutex_destroy(id);
 }
 
-// SmartOS: create a semaphore.
+// SentinelOS: create a semaphore.
 uint64
 sys_sem_create(void)
 {
@@ -227,7 +227,7 @@ sys_sem_create(void)
   return sem_create(initial, maximum);
 }
 
-// SmartOS: wait on a semaphore.
+// SentinelOS: wait on a semaphore.
 uint64
 sys_sem_wait(void)
 {
@@ -238,7 +238,7 @@ sys_sem_wait(void)
   return sem_wait(id);
 }
 
-// SmartOS: post to a semaphore.
+// SentinelOS: post to a semaphore.
 uint64
 sys_sem_post(void)
 {
@@ -249,7 +249,7 @@ sys_sem_post(void)
   return sem_post(id);
 }
 
-// SmartOS: destroy a semaphore.
+// SentinelOS: destroy a semaphore.
 uint64
 sys_sem_destroy(void)
 {
@@ -260,7 +260,7 @@ sys_sem_destroy(void)
   return sem_destroy(id);
 }
 
-// SmartOS resource manager system calls.
+// SentinelOS resource manager system calls.
 uint64
 sys_resource_create(void)
 {

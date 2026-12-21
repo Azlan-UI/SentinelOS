@@ -104,7 +104,7 @@ extern uint64 sys_mkdir(void);
 extern uint64 sys_close(void);
 extern uint64 sys_sync(void);
 
-// SmartOS system call handlers.
+// SentinelOS system call handlers.
 extern uint64 sys_getprocesscount(void);
 extern uint64 sys_getprocinfo(void);
 extern uint64 sys_getprocevent(void);
@@ -112,20 +112,20 @@ extern uint64 sys_setpriority(void);
 extern uint64 sys_setschedpolicy(void);
 extern uint64 sys_getschedstats(void);
 
-// SmartOS mutex system call handlers.
+// SentinelOS mutex system call handlers.
 extern uint64 sys_mutex_create(void);
 extern uint64 sys_mutex_lock(void);
 extern uint64 sys_mutex_unlock(void);
 extern uint64 sys_mutex_destroy(void);
 
 
-// SmartOS semaphore system call handlers.
+// SentinelOS semaphore system call handlers.
 extern uint64 sys_sem_create(void);
 extern uint64 sys_sem_wait(void);
 extern uint64 sys_sem_post(void);
 extern uint64 sys_sem_destroy(void);
 
-// SmartOS resource manager handlers.
+// SentinelOS resource manager handlers.
 extern uint64 sys_resource_create(void);
 extern uint64 sys_resource_request(void);
 extern uint64 sys_resource_release(void);
@@ -163,7 +163,7 @@ static uint64 (*syscalls[])(void) = {
   [SYS_close]   = sys_close,
   [SYS_sync]    = sys_sync,
 
-  // SmartOS system calls.
+  // SentinelOS system calls.
   [SYS_getprocesscount] = sys_getprocesscount,
   [SYS_getprocinfo]     = sys_getprocinfo,
   [SYS_getprocevent]    = sys_getprocevent,
@@ -171,20 +171,20 @@ static uint64 (*syscalls[])(void) = {
   [SYS_setschedpolicy]  = sys_setschedpolicy,
   [SYS_getschedstats]   = sys_getschedstats,
 
-  // SmartOS mutex system calls.
+  // SentinelOS mutex system calls.
   [SYS_mutex_create]  = sys_mutex_create,
   [SYS_mutex_lock]    = sys_mutex_lock,
   [SYS_mutex_unlock]  = sys_mutex_unlock,
   [SYS_mutex_destroy] = sys_mutex_destroy,
   // clang-format on
 
-  // SmartOS semaphore system calls.
+  // SentinelOS semaphore system calls.
   [SYS_sem_create]  = sys_sem_create,
   [SYS_sem_wait]    = sys_sem_wait,
   [SYS_sem_post]    = sys_sem_post,
   [SYS_sem_destroy] = sys_sem_destroy,
 
-  // SmartOS resource manager.
+  // SentinelOS resource manager.
   [SYS_resource_create] = sys_resource_create,
   [SYS_resource_request] = sys_resource_request,
   [SYS_resource_release] = sys_resource_release,

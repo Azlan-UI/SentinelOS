@@ -8,9 +8,8 @@ teaching kernel for RISC-V. We modified the kernel itself, adding new
 system calls, scheduler logic and kernel subsystems. Each feature comes
 with a user program that demonstrates and tests it.
 
-> The project was first developed under the working name **SmartOS**, so
-> that name still appears in some source comments and in the shell
-> banner (`smartsh`).
+> The project was first developed under the working name **SmartOS**.
+> The interactive shell keeps its original command name, `smartsh`.
 
 ---
 
@@ -108,7 +107,7 @@ At the xv6 shell prompt:
 
 ```
 $ smartsh
-smartos> help
+sentinelos> help
 ```
 
 Exit QEMU with **Ctrl-A**, then **X**. Run `make clean` before

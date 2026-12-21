@@ -7,7 +7,7 @@ main(int argc, char *argv[])
 {
     int pid = getpid();
 
-    printf("Testing SmartOS setpriority system call\n");
+    printf("Testing SentinelOS setpriority system call\n");
     printf("Current process PID: %d\n", pid);
 
     // Test a valid priority.

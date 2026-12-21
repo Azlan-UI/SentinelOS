@@ -1,4 +1,4 @@
-# SmartOS - xv6 Baseline
+# SentinelOS - xv6 Baseline
 
 ## Source
 - Project: MIT xv6 for RISC-V
@@ -24,6 +24,6 @@
 
 ## Development Policy
 - Original xv6 source is preserved as the baseline.
-- SmartOS modifications will be implemented incrementally.
+- SentinelOS modifications will be implemented incrementally.
 - Development is taking place on phase-specific Git branches.
 - The main branch will remain unchanged.

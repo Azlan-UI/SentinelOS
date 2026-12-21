@@ -1,4 +1,4 @@
-# SmartOS Development Environment
+# SentinelOS Development Environment
 
 - Host: Windows with VMware Workstation
 - Guest: Ubuntu 22.04.1 LTS (x86_64)

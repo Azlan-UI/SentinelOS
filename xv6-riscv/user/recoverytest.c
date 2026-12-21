@@ -22,7 +22,7 @@ main(void)
   struct deadlock_info info;
   struct resource_process_state state;
 
-  printf("\nSMARTOS PHASE 6: DEADLOCK RECOVERY TEST\n");
+  printf("\nSENTINELOS PHASE 6: DEADLOCK RECOVERY TEST\n");
   printf("---------------------------------------\n");
 
   first = resource_create(1);

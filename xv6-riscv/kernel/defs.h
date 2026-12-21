@@ -94,7 +94,7 @@ int sem_wait(int id);
 int sem_post(int id);
 int sem_destroy(int id);
 
-/* SmartOS resource manager */
+/* SentinelOS resource manager */
 void resourceinit(void);
 int resource_create(int total);
 int resource_request(int id, int units);
@@ -220,5 +220,5 @@ void            virtio_disk_init(void);
 void            virtio_disk_rw(struct buf*, int);
 void            virtio_disk_intr(void);
 
-// SmartOS: number of elements in an array.
+// SentinelOS: number of elements in an array.
 #define NELEM(x) (sizeof(x) / sizeof((x)[0]))

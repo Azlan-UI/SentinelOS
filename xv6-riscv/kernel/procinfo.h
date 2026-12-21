@@ -3,7 +3,7 @@
 
 #include "types.h"
 
-// SmartOS: process lifecycle events.
+// SentinelOS: process lifecycle events.
 enum procevent {
   EVENT_CREATED,
   EVENT_READY,
@@ -15,7 +15,7 @@ enum procevent {
 
 #define MAX_PROC_EVENTS 16
 
-// SmartOS scheduler policies.
+// SentinelOS scheduler policies.
 #define SCHED_BASELINE 0
 #define SCHED_PRIORITY 1
 

@@ -13,7 +13,7 @@ main(void)
   struct banker_safety_info safety;
   char signal, first, second;
 
-  printf("\nSmartOS Phase 5: Banker's Unsafe State Test\n");
+  printf("\nSentinelOS Phase 5: Banker's Unsafe State Test\n");
 
   resource = resource_create(3);
 

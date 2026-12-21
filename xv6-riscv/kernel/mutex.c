@@ -1,4 +1,4 @@
-// SmartOS kernel mutex implementation.
+// SentinelOS kernel mutex implementation.
 
 #include "types.h"
 #include "param.h"

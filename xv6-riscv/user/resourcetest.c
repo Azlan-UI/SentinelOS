@@ -9,7 +9,7 @@ main(void)
   struct resource_state state;
   struct deadlock_info deadlocks;
 
-  printf("\nSmartOS Phase 5: Resource Manager Test\n");
+  printf("\nSentinelOS Phase 5: Resource Manager Test\n");
 
   first = resource_create(3);
   second = resource_create(2);

@@ -38,7 +38,7 @@ main(void)
   struct procinfo pinfo;
   struct proceventinfo einfo;
 
-  printf("\nSMARTOS PHASE 6: EVENT TEST\n");
+  printf("\nSENTINELOS PHASE 6: EVENT TEST\n");
   printf("---------------------------\n");
 
   rid = resource_create(1);

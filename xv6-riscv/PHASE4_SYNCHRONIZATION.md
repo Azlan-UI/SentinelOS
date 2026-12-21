@@ -1,8 +1,8 @@
-# SmartOS Phase 4 - Synchronization
+# SentinelOS Phase 4 - Synchronization
 
 ## 1. Synchronization API
 
-SmartOS provides mutex and semaphore system calls to user programs.
+SentinelOS provides mutex and semaphore system calls to user programs.
 
 ### Mutex operations
 

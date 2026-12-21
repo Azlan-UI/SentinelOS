@@ -11,7 +11,7 @@ main(void)
   char signal;
   struct deadlock_info info;
 
-  printf("\nSmartOS Phase 5: Real Deadlock Detection Test\n");
+  printf("\nSentinelOS Phase 5: Real Deadlock Detection Test\n");
 
   first = resource_create(1);
   second = resource_create(1);

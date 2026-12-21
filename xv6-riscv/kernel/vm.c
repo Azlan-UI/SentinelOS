@@ -18,7 +18,7 @@ extern char etext[]; // kernel.ld sets this to end of kernel code.
 
 extern char trampoline[]; // trampoline.S
 
-// SmartOS: forward declarations for VM functions.
+// SentinelOS: forward declarations for VM functions.
 void kvmmap(pagetable_t, uint64, uint64, uint64, int);
 int mappages(pagetable_t, uint64, uint64, uint64, int);
 uint64 uvmdealloc(pagetable_t, uint64, uint64);

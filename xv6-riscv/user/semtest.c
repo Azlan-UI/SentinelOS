@@ -11,7 +11,7 @@ main(void)
   int status;
   char signal;
 
-  printf("\n===== SmartOS Semaphore Tests =====\n");
+  printf("\n===== SentinelOS Semaphore Tests =====\n");
 
   // Test 1: Invalid semaphore creation.
   printf("\nTest 1: Invalid creation arguments\n");

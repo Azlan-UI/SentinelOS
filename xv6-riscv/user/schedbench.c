@@ -119,7 +119,7 @@ run_test(int policy)
 int
 main(void)
 {
-  printf("SMARTOS SCHEDULER COMPARISON\n");
+  printf("SENTINELOS SCHEDULER COMPARISON\n");
   printf("----------------------------\n");
 
   printf("Same workload: %d CPU-bound child processes.\n", WORKERS);
@@ -132,7 +132,7 @@ main(void)
   run_test(SCHED_BASELINE);
   run_test(SCHED_PRIORITY);
 
-  // Leave SmartOS using the custom scheduler.
+  // Leave SentinelOS using the custom scheduler.
   if (setschedpolicy(SCHED_PRIORITY) < 0)
     printf("Warning: could not restore priority scheduler.\n");
 

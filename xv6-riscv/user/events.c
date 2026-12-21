@@ -32,7 +32,7 @@ main(void)
   struct procinfo pinfo;
   struct proceventinfo einfo;
 
-  printf("\nSMARTOS PROCESS LIFECYCLE EVENTS\n");
+  printf("\nSENTINELOS PROCESS LIFECYCLE EVENTS\n");
   printf("--------------------------------\n");
 
   for (i = 0; i < NPROC; i++) {

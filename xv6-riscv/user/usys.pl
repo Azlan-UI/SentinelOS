@@ -47,7 +47,7 @@ entry("pause");
 entry("uptime");
 entry("sync");
 
-#  SmartOS system calls.
+#  SentinelOS system calls.
 entry("getprocesscount");
 entry("getprocinfo");
 entry("getprocevent");
@@ -55,20 +55,20 @@ entry("setpriority");
 entry("setschedpolicy");
 entry("getschedstats");
 
-# SmartOS mutex system calls.
+# SentinelOS mutex system calls.
 entry("mutex_create");
 entry("mutex_lock");
 entry("mutex_unlock");
 entry("mutex_destroy");
 
 
-# SmartOS semaphore system calls.
+# SentinelOS semaphore system calls.
 entry("sem_create");
 entry("sem_wait");
 entry("sem_post");
 entry("sem_destroy");
 
-# SmartOS resource manager.
+# SentinelOS resource manager.
 entry("resource_create");
 entry("resource_request");
 entry("resource_release");

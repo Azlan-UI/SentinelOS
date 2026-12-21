@@ -12,11 +12,11 @@ struct cpu cpus[NCPU];
 
 struct proc proc[NPROC];
 
-// SmartOS: scheduler configuration.
+// SentinelOS: scheduler configuration.
 struct spinlock sched_lock;
 int sched_policy;
 
-// SmartOS: scheduler statistics and logical timer clock.
+// SentinelOS: scheduler statistics and logical timer clock.
 static struct spinlock schedstats_lock;
 static uint64 sched_clock;
 static uint64 sched_dispatches;
@@ -26,7 +26,7 @@ static uint64 sched_completed_processes;
 static uint64 sched_total_wait_ticks;
 static uint64 sched_total_turnaround_ticks;
 
-// SmartOS: record a process lifecycle event.
+// SentinelOS: record a process lifecycle event.
 // The caller must already hold the process lock.
 static void
 record_event(struct proc *p, enum procevent event)
@@ -46,7 +46,7 @@ record_event(struct proc *p, enum procevent event)
   }
 }
 
-// Return the current SmartOS logical scheduling clock.
+// Return the current SentinelOS logical scheduling clock.
 static uint64
 sched_clock_now(void)
 {
@@ -180,7 +180,7 @@ procinit(void)
   initlock(&pid_lock, "nextpid");
   initlock(&wait_lock, "wait_lock");
 
-  // SmartOS: initialize scheduler configuration.
+  // SentinelOS: initialize scheduler configuration.
   initlock(&sched_lock, "sched_lock");
   initlock(&schedstats_lock, "schedstats_lock");
   sched_policy = SCHED_PRIORITY;
@@ -255,13 +255,13 @@ found:
   p->pid = allocpid();
   p->state = USED;
 
-  // SmartOS: initialize CPU scheduling priority.
+  // SentinelOS: initialize CPU scheduling priority.
   p->priority = 5;
 
-  // SmartOS: initialize process lifecycle history.
+  // SentinelOS: initialize process lifecycle history.
   p->event_count = 0;
 
-  // SmartOS: initialize scheduling measurements.
+  // SentinelOS: initialize scheduling measurements.
   p->created_tick = sched_clock_now();
   p->ready_tick = p->created_tick;
   p->first_run_tick = 0;
@@ -371,12 +371,12 @@ userinit(void)
 
   p->cwd = namei("/");
 
-  // SmartOS: record process creation.
+  // SentinelOS: record process creation.
   record_event(p, EVENT_CREATED);
 
   mark_ready(p);
 
-  // SmartOS: record that the process is ready.
+  // SentinelOS: record that the process is ready.
   record_event(p, EVENT_READY);
 
   release(&p->lock);
@@ -407,7 +407,7 @@ growproc(int n)
   return 0;
 }
 
-// SmartOS: change the scheduling priority of a process.
+// SentinelOS: change the scheduling priority of a process.
 int
 setpriority(int pid, int priority)
 {
@@ -434,7 +434,7 @@ setpriority(int pid, int priority)
   return -1;
 }
 
-// SmartOS: change the active CPU scheduling policy.
+// SentinelOS: change the active CPU scheduling policy.
 int
 setschedpolicy(int policy)
 {
@@ -493,12 +493,12 @@ kfork(void)
 
   acquire(&np->lock);
 
-  // SmartOS: record child process creation.
+  // SentinelOS: record child process creation.
   record_event(np, EVENT_CREATED);
 
   mark_ready(np);
 
-  // SmartOS: record that the child is ready.
+  // SentinelOS: record that the child is ready.
   record_event(np, EVENT_READY);
 
   release(&np->lock);
@@ -542,7 +542,7 @@ kexit(int status)
   end_op();
   p->cwd = 0;
 
-  // SmartOS: release synchronization and resource allocations.
+  // SentinelOS: release synchronization and resource allocations.
   mutex_release_process(p);
   resource_release_process(p);
 
@@ -555,7 +555,7 @@ kexit(int status)
 
   p->xstate = status;
 
-  // SmartOS: finalize this process's scheduling measurements.
+  // SentinelOS: finalize this process's scheduling measurements.
   p->finish_tick = sched_clock_now();
 
   acquire(&schedstats_lock);
@@ -565,7 +565,7 @@ kexit(int status)
     sched_total_turnaround_ticks += p->finish_tick - p->created_tick;
   release(&schedstats_lock);
 
-  // SmartOS: record process exit.
+  // SentinelOS: record process exit.
   record_event(p, EVENT_EXITED);
 
   p->state = ZOMBIE;
@@ -630,7 +630,7 @@ kwait(uint64 addr)
   }
 }
 
-// SmartOS: aging, to prevent starvation in the priority scheduler.
+// SentinelOS: aging, to prevent starvation in the priority scheduler.
 // A RUNNABLE process gains +1 effective priority for every
 // AGING_INTERVAL ticks it has waited, up to AGING_MAX_BOOST.
 // With a boost of 10, even a priority-0 process eventually ties
@@ -691,7 +691,7 @@ scheduler(void)
           p->state = RUNNING;
           record_dispatch(p);
 
-          // SmartOS: record when a process starts running.
+          // SentinelOS: record when a process starts running.
           record_event(p, EVENT_RUNNING);
 
           c->proc = p;
@@ -709,7 +709,7 @@ scheduler(void)
       }
     }
 
-    // SmartOS: priority-based round-robin scheduling.
+    // SentinelOS: priority-based round-robin scheduling.
     else {
       int best_index = -1;
       int best_priority = -1;
@@ -717,7 +717,7 @@ scheduler(void)
       int offset;
       int effective;
 
-      // SmartOS: read the clock once for this selection round.
+      // SentinelOS: read the clock once for this selection round.
       uint64 now = sched_clock_now();
 
       // Find the runnable process with the highest effective
@@ -751,7 +751,7 @@ scheduler(void)
           p->state = RUNNING;
           record_dispatch(p);
 
-          // SmartOS: record when a process starts running.
+          // SentinelOS: record when a process starts running.
           record_event(p, EVENT_RUNNING);
 
           c->proc = p;
@@ -770,7 +770,7 @@ scheduler(void)
           c->proc = 0;
           found = 1;
 
-          // SmartOS: release process lock after returning
+          // SentinelOS: release process lock after returning
           // from the process context to the scheduler.
           release(&p->lock);
 
@@ -825,7 +825,7 @@ yield(void)
 
   mark_ready(p);
 
-  // SmartOS: record that the process is ready again.
+  // SentinelOS: record that the process is ready again.
   record_event(p, EVENT_READY);
 
   sched();
@@ -886,7 +886,7 @@ sleep(void *chan, struct spinlock *lk)
   p->chan = chan;
   p->state = SLEEPING;
 
-  // SmartOS: record sleeping event.
+  // SentinelOS: record sleeping event.
   record_event(p, EVENT_SLEEPING);
 
   sched();
@@ -915,7 +915,7 @@ wakeup(void *chan)
       if (p->state == SLEEPING) {
         mark_ready(p);
 
-        // SmartOS: record that the process is ready again.
+        // SentinelOS: record that the process is ready again.
         record_event(p, EVENT_READY);
       }
     }
@@ -1044,7 +1044,7 @@ procdump(void)
   }
 }
 
-// SmartOS: return the number of allocated process entries.
+// SentinelOS: return the number of allocated process entries.
 int
 getprocesscount(void)
 {
@@ -1064,7 +1064,7 @@ getprocesscount(void)
   return count;
 }
 
-// SmartOS: return information about a process-table entry.
+// SentinelOS: return information about a process-table entry.
 int
 getprocinfo(int index, uint64 addr)
 {
@@ -1096,7 +1096,7 @@ getprocinfo(int index, uint64 addr)
 
   info.state = p->state;
 
-  // SmartOS: include process scheduling priority.
+  // SentinelOS: include process scheduling priority.
   info.priority = p->priority;
 
   safestrcpy(info.name, p->name, sizeof(info.name));
@@ -1128,7 +1128,7 @@ getprocinfo(int index, uint64 addr)
   return 1;
 }
 
-// SmartOS: retrieve one lifecycle event from a process.
+// SentinelOS: retrieve one lifecycle event from a process.
 int
 getprocevent(int index, int event_index, uint64 addr)
 {

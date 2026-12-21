@@ -23,7 +23,7 @@
 #define SYS_close  21
 #define SYS_sync   22
 
-// SmartOS system calls
+// SentinelOS system calls
 #define SYS_getprocesscount 23
 #define SYS_getprocinfo     24
 #define SYS_getprocevent    25
@@ -31,7 +31,7 @@
 #define SYS_setschedpolicy  27
 #define SYS_getschedstats   28
 
-// SmartOS mutex system calls
+// SentinelOS mutex system calls
 #define SYS_mutex_create  29
 #define SYS_mutex_lock    30
 #define SYS_mutex_unlock  31
@@ -43,7 +43,7 @@
 #define SYS_sem_post   35
 #define SYS_sem_destroy 36
 
-// SmartOS resource manager system calls.
+// SentinelOS resource manager system calls.
 #define SYS_resource_create 37
 #define SYS_resource_request 38
 #define SYS_resource_release 39

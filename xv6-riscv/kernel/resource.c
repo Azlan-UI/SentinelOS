@@ -1,4 +1,4 @@
-// SmartOS: resource allocation, deadlock detection,
+// SentinelOS: resource allocation, deadlock detection,
 // resource ordering prevention, and Banker's algorithm.
 
 #include "types.h"

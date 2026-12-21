@@ -42,7 +42,7 @@ showresources(void)
     return;
   }
 
-  printf("\nSMARTOS RESOURCE MONITOR\n");
+  printf("\nSENTINELOS RESOURCE MONITOR\n");
   printf("------------------------\n");
   printf("Resource types: %d\n", state.resource_count);
 
@@ -93,7 +93,7 @@ checkdeadlock(void)
     return;
   }
 
-  printf("\nSMARTOS DEADLOCK CHECK\n");
+  printf("\nSENTINELOS DEADLOCK CHECK\n");
   printf("----------------------\n");
 
   if (count == 0) {
@@ -145,7 +145,7 @@ checkbanker(void)
 static void
 help(void)
 {
-  printf("\nSMARTOS COMMAND INTERFACE\n");
+  printf("\nSENTINELOS COMMAND INTERFACE\n");
   printf("-------------------------\n");
   printf("help              Show available commands\n");
   printf("ps                Process monitor\n");
@@ -163,7 +163,7 @@ help(void)
   printf("event-test        Run event test\n");
   printf("recovery-test     Run deadlock recovery test\n");
   printf("resource-test     Run resource manager test\n");
-  printf("exit              Exit SmartOS command interface\n");
+  printf("exit              Exit SentinelOS command interface\n");
   printf("\nNote: Live mutex/semaphore state inspection is not exposed by the current API.\n");
 }
 
@@ -177,12 +177,12 @@ main(void)
 
   printf("\n");
   printf("====================================\n");
-  printf("       SMARTOS COMMAND INTERFACE    \n");
+  printf("    SENTINELOS COMMAND INTERFACE    \n");
   printf("====================================\n");
   printf("Type 'help' to see available commands.\n");
 
   while (1) {
-    printf("\nsmartos> ");
+    printf("\nsentinelos> ");
 
     memset(line, 0, sizeof(line));
 
@@ -274,6 +274,6 @@ main(void)
     }
   }
 
-  printf("Leaving SmartOS command interface.\n");
+  printf("Leaving SentinelOS command interface.\n");
   exit(0);
 }
