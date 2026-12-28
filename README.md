@@ -136,7 +136,7 @@ All of these can also be run directly from the xv6 shell.
 | Program | Demonstrates |
 |---|---|
 | `proccount`, `ps`, `events`, `exitest` | Process monitoring and lifecycle |
-| `prioritytest`, `priorityhold`, `sched`, `schedbench` | Priorities and scheduler comparison |
+| `prioritytest`, `priorityhold`, `sched`, `schedbench`, `agingdemo` | Priorities and scheduler comparison; `agingdemo` shows aging (boot with `CPUS=1`) |
 | `mutextest`, `semtest` | Mutex and semaphore semantics |
 | `prodcon`, `readwrite`, `dining`, `spooler`, `banktest`, `racetest` | Classic synchronization problems |
 | `resourcetest`, `deadlocktest`, `bankerunsafe` | Prevention, detection and avoidance |

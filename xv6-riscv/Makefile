@@ -163,6 +163,7 @@ UPROGS=\
 	$U/_priorityhold\
 	$U/_sched\
 	$U/_schedbench\
+	$U/_agingdemo\
         $U/_mutextest\
 	$U/_semtest\
 	$U/_prodcon\
